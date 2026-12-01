@@ -1,0 +1,8 @@
+{
+  "name": "emmanuel-optimizer-licencias",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor de licencias online (un solo uso por key) para Emmanuel Optimizer",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test/flow.test.js" }
+}

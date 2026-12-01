@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Panel · Emmanuel Optimizer</title>
+<link rel="icon" type="image/png" href="/panel/favicon.png">
+<style>
+:root{
+  --bg:#07070a; --panel:#0e0e13; --panel2:#13131a; --line:#23232b; --line2:#2f2f3a;
+  --tx:#f2f2f5; --tx2:#a1a1ad; --tx3:#6e6e7a;
+  --blue:#2f9bff; --blue2:#35d6ff; --blueD:#1e6bff;
+  --ok:#3ddc84; --okbg:#0f2a1d; --warn:#ffb020; --warnbg:#2e2209; --bad:#ff6b6b; --badbg:#33100f; --vio:#b79cff; --viobg:#221a47;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 420px at 88% -80px,#10204a 0%,transparent 70%),var(--bg);color:var(--tx);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--blue) 30%,var(--blue2) 70%,transparent);z-index:5}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 48px}
+header{display:flex;align-items:center;gap:14px;padding:22px 0 18px}
+header img{width:42px;height:42px;filter:drop-shadow(0 0 10px rgba(47,155,255,.5))}
+header h1{margin:0;font-size:17px;font-weight:700;line-height:1.2}
+header p{margin:0;font-size:12px;color:var(--tx3)}
+header .sp{flex:1}
+.card{background:linear-gradient(135deg,#15151b,#0d0d11);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h2{margin:0 0 4px;font-size:15px;font-weight:600}
+.card .sub{margin:0 0 16px;font-size:12.5px;color:var(--tx3)}
+.sec{display:flex;align-items:center;gap:9px;margin:0 0 4px}
+.sec i{width:3px;height:14px;border-radius:2px;background:var(--blue);display:block}
+label{display:block;font-size:12px;color:var(--tx2);margin:0 0 6px}
+input,select{width:100%;background:#09090c;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:13.5px}
+input:focus,select:focus{border-color:var(--blue);outline:none}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--tx3) 50%),linear-gradient(135deg,var(--tx3) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:10px 18px;font-weight:600;font-size:13px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#3aa6ff,#1e6bff);transition:box-shadow .15s,opacity .15s;white-space:nowrap}
+.btn:hover{box-shadow:0 0 16px rgba(47,155,255,.45)}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:#14141a;border:1px solid var(--line2);color:var(--tx)}
+.btn.ghost:hover{border-color:var(--blue);box-shadow:none}
+.btn.danger{background:#d23b3b}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+.err{color:var(--bad);font-size:12.5px;min-height:18px;margin:10px 0 0}
+#login{max-width:420px;margin:9vh auto 0}
+#login .card{padding:28px}
+#login h2{font-size:20px;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.stat{padding:16px 18px}
+.stat b{display:block;font-size:28px;font-weight:700;line-height:1.1}
+.stat span{font-size:12px;color:var(--tx3)}
+.stat.ok b{color:var(--ok)} .stat.warn b{color:var(--warn)} .stat.bad b{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:12px;margin-bottom:12px;align-items:start}
+.form{display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.hint{font-size:12px;color:var(--tx3);margin:6px 0 0}
+.result{background:#09090c;border:1px dashed var(--line2);border-radius:12px;padding:14px;min-height:150px}
+.result.empty{display:flex;align-items:center;justify-content:center;color:var(--tx3);text-align:center;font-size:13px}
+.keys{display:grid;gap:6px;margin:0 0 12px;max-height:240px;overflow:auto}
+.keyline{display:flex;align-items:center;gap:10px;background:#101016;border:1px solid var(--line);border-radius:9px;padding:7px 8px 7px 12px}
+.mono{font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;letter-spacing:.03em}
+.keyline .mono{flex:1;font-size:14px;color:var(--blue2)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .search{flex:1;min-width:200px}
+.toolbar select{width:auto;min-width:150px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:860px}
+th{background:#111118;color:var(--tx2);font-weight:600;text-align:left;padding:10px 12px;font-size:12px;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:#101016}
+td.k{white-space:nowrap}
+td.k button{margin-left:6px}
+.chip{display:inline-block;padding:2px 9px;border-radius:7px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.c-L{background:var(--viobg);color:var(--vio)} .c-Y,.c-M{background:#0e1e36;color:#6db8ff} .c-T{background:var(--warnbg);color:var(--warn)}
+.e-libre{background:var(--okbg);color:var(--ok)} .e-usada{background:#0e1e36;color:#6db8ff} .e-revocada{background:var(--badbg);color:var(--bad)}
+.muted{color:var(--tx3)} .exp{color:var(--bad)}
+.rowact{display:flex;gap:6px;justify-content:flex-end}
+.empty-row{text-align:center;color:var(--tx3);padding:34px 12px}
+.iconbtn{background:none;border:0;color:var(--tx3);cursor:pointer;padding:4px 6px;border-radius:6px;font-size:12px}
+.iconbtn:hover{color:var(--blue);background:#14141a}
+.toast{position:fixed;right:22px;bottom:22px;display:grid;gap:8px;z-index:20;max-width:380px}
+.toast div{background:#101018;border:1px solid var(--ok);border-radius:12px;padding:11px 15px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:in .18s ease-out}
+.toast div.bad{border-color:var(--bad)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
+.modal .card{max-width:440px;width:100%}
+.modal p{color:var(--tx2);margin:6px 0 18px}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:start}
+.cfg .form{gap:12px}
+.check{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--tx);cursor:pointer}
+.check input{width:18px;height:18px;margin:0;accent-color:var(--blue);flex:none}
+.pill{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:7px;font-size:11.5px;font-weight:600;vertical-align:middle}
+.pill.on{background:var(--okbg);color:var(--ok)} .pill.off{background:#1a1a22;color:var(--tx3)}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.grid2,.cfg{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/panel/logo.png" alt="">
+    <div><h1>Emmanuel Optimizer</h1><p>Panel de administración</p></div>
+    <div class="sp"></div>
+    <button class="btn ghost sm hidden" id="btnOut" type="button">Cerrar sesión</button>
+  </header>
+
+  <section id="login">
+    <div class="card">
+      <h2>Entrar al panel</h2>
+      <p class="sub">Escribe tu ADMIN_TOKEN, el mismo que pusiste en las variables de Vercel.</p>
+      <label for="tok">ADMIN_TOKEN</label>
+      <input id="tok" type="password" autocomplete="current-password" spellcheck="false" placeholder="••••••••••••••••">
+      <p class="err" id="loginErr" role="alert"></p>
+      <div style="margin-top:12px"><button class="btn" id="btnIn" type="button" style="width:100%">Entrar</button></div>
+      <p class="hint">La sesión se guarda solo en esta pestaña y se borra al cerrarla.</p>
+    </div>
+  </section>
+
+  <main id="app" class="hidden">
+    <div class="stats">
+      <div class="card stat"><b id="sTotal">0</b><span>Keys en total</span></div>
+      <div class="card stat ok"><b id="sFree">0</b><span>Libres</span></div>
+      <div class="card stat"><b id="sUsed">0</b><span>Usadas</span></div>
+      <div class="card stat bad"><b id="sRev">0</b><span>Revocadas</span></div>
+    </div>
+
+    <div class="cfg">
+      <div class="card">
+        <div class="sec"><i></i><h2>Actualización de la app</h2></div>
+        <p class="sub">Cuando pones una versión más nueva que la instalada, la app avisa al abrir y ofrece el botón de descarga.</p>
+        <div class="form">
+          <div class="row2">
+            <div><label for="cfgVer">Última versión publicada</label><input id="cfgVer" maxlength="20" placeholder="5.4.0" spellcheck="false"></div>
+            <div><label for="cfgMin">Versión mínima</label><input id="cfgMin" maxlength="20" placeholder="opcional" spellcheck="false"></div>
+          </div>
+          <div><label for="cfgUrl">Enlace de descarga (https)</label><input id="cfgUrl" maxlength="500" placeholder="https://tu-sitio.com/EmmanuelOptimizer_Setup.exe" spellcheck="false"></div>
+          <div><label for="cfgNotes">Qué hay de nuevo</label><input id="cfgNotes" maxlength="300" placeholder="Nuevos tweaks de red y mejoras"></div>
+          <p class="hint">La versión mínima es opcional: las apps más viejas que ella muestran el aviso como importante.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec"><i></i><h2>Oferta<span class="pill off" id="offPill">Apagada</span></h2></div>
+        <p class="sub">Aparece en el menú de la app y como aviso al abrir. Apágala o déjala caducar cuando termine.</p>
+        <div class="form">
+          <label class="check" for="offOn"><input id="offOn" type="checkbox"> Oferta activa</label>
+          <div><label for="offText">Texto de la oferta</label><input id="offText" maxlength="120" placeholder="-30% en Premium hasta el domingo"></div>
+          <div><label for="offLink">Enlace al pulsar (https)</label><input id="offLink" maxlength="500" placeholder="https://tu-sitio.com/premium" spellcheck="false"></div>
+          <div class="row2">
+            <div><label for="offEnd">Termina el (opcional)</label><input id="offEnd" type="datetime-local"></div>
+            <div style="display:flex;align-items:flex-end"><label class="check" for="offFree" style="padding-bottom:10px"><input id="offFree" type="checkbox" checked> Solo Free</label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="actions" style="align-items:center">
+        <button class="btn" id="btnCfg" type="button">Publicar cambios</button>
+        <button class="btn ghost" id="btnCfgOff" type="button">Apagar oferta ya</button>
+        <span class="hint" style="margin:0" id="cfgInfo">Los cambios llegan a las apps la próxima vez que se abran con internet.</span>
+      </div>
+      <p class="err" id="cfgErr" role="alert" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="sec"><i></i><h2>Crear keys</h2></div>
+        <p class="sub">Los días de las keys con duración empiezan cuando el cliente la activa.</p>
+        <div class="form">
+          <div>
+            <label for="plan">Plan</label>
+            <select id="plan">
+              <option value="L">De por vida</option>
+              <option value="Y">Anual (365 días)</option>
+              <option value="M">Mensual (30 días)</option>
+              <option value="T">Prueba (3 días)</option>
+            </select>
+          </div>
+          <div class="row2">
+            <div><label for="note">Nota (opcional)</label><input id="note" maxlength="80" placeholder="Nombre del cliente"></div>
+            <div><label for="count">Cantidad</label><input id="count" type="number" min="1" max="200" value="1"></div>
+          </div>
+          <div><button class="btn" id="btnCreate" type="button" style="width:100%">Generar keys</button></div>
+          <p class="err" id="createErr" role="alert" style="margin:0"></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec"><i></i><h2>Keys generadas</h2></div>
+        <p class="sub">Cópialas ahora: aquí se muestran solo las de la última tanda. Siempre las puedes ver en la tabla de abajo.</p>
+        <div class="result empty" id="result">Aún no generaste keys en esta sesión.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><i></i><h2>Todas las keys</h2></div>
+      <p class="sub">Anular desactiva la key en la próxima vez que el cliente abra la app con internet. Liberar permite usarla en otro PC.</p>
+      <div class="toolbar">
+        <input class="search" id="q" type="search" placeholder="Buscar por key, nota o PC" aria-label="Buscar">
+        <select id="fState" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option value="libre">Libres</option>
+          <option value="usada">Usadas</option>
+          <option value="revocada">Revocadas</option>
+        </select>
+        <select id="fPlan" aria-label="Filtrar por plan">
+          <option value="">Todos los planes</option>
+          <option value="L">De por vida</option>
+          <option value="Y">Anual</option>
+          <option value="M">Mensual</option>
+          <option value="T">Prueba</option>
+        </select>
+        <button class="btn ghost" id="btnRefresh" type="button">Actualizar</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Key</th><th>Plan</th><th>Estado</th><th>Nota</th><th>Creada</th><th>Activada</th><th>Vence</th><th>PC</th><th></th></tr></thead>
+          <tbody id="tbody"><tr><td class="empty-row" colspan="9">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card">
+    <h2 id="mTitle"></h2>
+    <p id="mText"></p>
+    <div class="actions" style="justify-content:flex-end">
+      <button class="btn ghost" id="mNo" type="button">Cancelar</button>
+      <button class="btn danger" id="mYes" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var API = '/api/admin';
+  var PLAN = { L: 'De por vida', Y: 'Anual', M: 'Mensual', T: 'Prueba' };
+  var token = '';
+  try { token = sessionStorage.getItem('eo_admin') || ''; } catch (e) {}
+  var keys = [];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function toast(msg, bad) {
+    var d = document.createElement('div');
+    d.textContent = msg; if (bad) d.className = 'bad';
+    $('toast').appendChild(d);
+    setTimeout(function () { d.remove(); }, 4000);
+  }
+  function errText(e) {
+    if (e.status === 401) return 'Token incorrecto.';
+    if (e.status === 429) return 'Demasiados intentos. Espera unos 15 minutos.';
+    if (e.status === 500) return 'El servidor no está bien configurado: ' + (e.detail || 'revisa las variables de entorno en Vercel.');
+    if (e.status === 0) return 'No se pudo conectar con el servidor.';
+    return e.detail || 'Ocurrió un error. Intenta otra vez.';
+  }
+  async function call(body) {
+    var r;
+    try {
+      r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify(body) });
+    } catch (e) { var n = new Error('net'); n.status = 0; throw n; }
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.ok) { var er = new Error('api'); er.status = r.status; er.detail = j.error; throw er; }
+    return j;
+  }
+  function fmt(d) { return d ? new Date(d).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }) : '—'; }
+  function copy(text, okMsg) {
+    var done = function () { toast(okMsg || 'Copiado'); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, function () { fallback(); }); } else fallback();
+    function fallback() {
+      var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('No se pudo copiar', true); }
+      t.remove();
+    }
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function show(loggedIn) {
+    $('login').classList.toggle('hidden', loggedIn);
+    $('app').classList.toggle('hidden', !loggedIn);
+    $('btnOut').classList.toggle('hidden', !loggedIn);
+  }
+  async function enter() {
+    var v = $('tok').value.trim() || token;
+    if (!v) { $('loginErr').textContent = 'Escribe tu token.'; return; }
+    token = v; $('loginErr').textContent = ''; $('btnIn').disabled = true;
+    try {
+      await loadList();
+      loadCfg().catch(function () {});
+      try { sessionStorage.setItem('eo_admin', token); } catch (e) {}
+      $('tok').value = ''; show(true);
+    } catch (e) { token = ''; $('loginErr').textContent = errText(e); }
+    $('btnIn').disabled = false;
+  }
+  function logout() {
+    token = ''; keys = []; try { sessionStorage.removeItem('eo_admin'); } catch (e) {}
+    $('result').className = 'result empty'; $('result').textContent = 'Aún no generaste keys en esta sesión.';
+    show(false); $('tok').focus();
+  }
+
+
+  // ---------- Actualizaciones y ofertas ----------
+  function toLocalInput(sec) {
+    if (!sec) return '';
+    var d = new Date(sec * 1000), p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function pill() {
+    var on = $('offOn').checked; var p = $('offPill');
+    p.textContent = on ? 'Activa' : 'Apagada'; p.className = 'pill ' + (on ? 'on' : 'off');
+  }
+  function fillCfg(c) {
+    var o = c.offer || {};
+    $('cfgVer').value = c.latest_version || ''; $('cfgMin').value = c.min_version || '';
+    $('cfgUrl').value = c.download_url || ''; $('cfgNotes').value = c.update_notes || '';
+    $('offOn').checked = !!o.active; $('offText').value = o.text || ''; $('offLink').value = o.link || '';
+    $('offEnd').value = toLocalInput(o.expires); $('offFree').checked = o.only_free !== false;
+    pill();
+  }
+  function readCfg() {
+    var end = $('offEnd').value ? Math.floor(new Date($('offEnd').value).getTime() / 1000) : 0;
+    return {
+      latest_version: $('cfgVer').value.trim(), min_version: $('cfgMin').value.trim(),
+      download_url: $('cfgUrl').value.trim(), update_notes: $('cfgNotes').value.trim(),
+      offer: { active: $('offOn').checked, text: $('offText').value.trim(), link: $('offLink').value.trim(), expires: end || 0, only_free: $('offFree').checked }
+    };
+  }
+  async function loadCfg() { var j = await call({ action: 'config_get' }); fillCfg(j.config || {}); }
+  async function saveCfg(okMsg) {
+    $('cfgErr').textContent = ''; $('btnCfg').disabled = true; $('btnCfgOff').disabled = true;
+    try { var j = await call({ action: 'config_set', config: readCfg() }); fillCfg(j.config); toast(okMsg || 'Publicado'); }
+    catch (e) { $('cfgErr').textContent = errText(e); }
+    $('btnCfg').disabled = false; $('btnCfgOff').disabled = false;
+  }
+  $('offOn').addEventListener('change', pill);
+  $('btnCfg').addEventListener('click', function () { saveCfg('Cambios publicados'); });
+  $('btnCfgOff').addEventListener('click', function () { $('offOn').checked = false; pill(); saveCfg('Oferta apagada'); });
+
+  async function loadList() {
+    var j = await call({ action: 'list' });
+    keys = (j.keys || []).slice().sort(function (a, b) { return String(b.creada).localeCompare(String(a.creada)); });
+    render();
+  }
+  function render() {
+    var c = { libre: 0, usada: 0, revocada: 0 };
+    keys.forEach(function (k) { if (c[k.estado] != null) c[k.estado]++; });
+    $('sTotal').textContent = keys.length; $('sFree').textContent = c.libre; $('sUsed').textContent = c.usada; $('sRev').textContent = c.revocada;
+    var q = $('q').value.trim().toLowerCase(), fs = $('fState').value, fp = $('fPlan').value;
+    var list = keys.filter(function (k) {
+      if (fs && k.estado !== fs) return false;
+      if (fp && k.plan !== fp) return false;
+      if (q && (k.key + ' ' + (k.nota || '') + ' ' + (k.pc || '')).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var tb = $('tbody'); tb.textContent = '';
+    if (!list.length) {
+      var tr = el('tr'); var td = el('td', 'empty-row', keys.length ? 'Ninguna key coincide con el filtro.' : 'Todavía no hay keys. Crea la primera arriba.'); td.colSpan = 9; tr.appendChild(td); tb.appendChild(tr); return;
+    }
+    list.forEach(function (k) {
+      var tr = el('tr');
+      var tk = el('td', 'k'); tk.appendChild(el('span', 'mono', k.key));
+      var cb = el('button', 'iconbtn', 'Copiar'); cb.type = 'button'; cb.addEventListener('click', function () { copy(k.key, 'Key copiada'); }); tk.appendChild(cb);
+      tr.appendChild(tk);
+      var tp = el('td'); tp.appendChild(el('span', 'chip c-' + k.plan, PLAN[k.plan] || k.plan)); tr.appendChild(tp);
+      var te = el('td'); te.appendChild(el('span', 'chip e-' + k.estado, k.estado.charAt(0).toUpperCase() + k.estado.slice(1))); tr.appendChild(te);
+      tr.appendChild(el('td', k.nota ? '' : 'muted', k.nota || '—'));
+      tr.appendChild(el('td', 'muted', fmt(k.creada)));
+      tr.appendChild(el('td', k.activada ? '' : 'muted', fmt(k.activada)));
+      var tv;
+      if (k.plan === 'L') tv = el('td', 'muted', 'Nunca');
+      else if (!k.vence) tv = el('td', 'muted', 'Al activar');
+      else { var ex = new Date(k.vence) < new Date(); tv = el('td', ex ? 'exp' : '', fmt(k.vence) + (ex ? ' (vencida)' : '')); }
+      tr.appendChild(tv);
+      tr.appendChild(el('td', k.pc ? 'mono' : 'muted', k.pc || '—'));
+      var ta = el('td'); var ra = el('div', 'rowact');
+      if (k.estado === 'usada') {
+        var bl = el('button', 'btn ghost sm', 'Liberar'); bl.type = 'button';
+        bl.addEventListener('click', function () { confirmBox('Liberar key', 'La key ' + k.key + ' quedará libre y se podrá activar en otro PC.', 'Liberar', function () { act('reset', k.key, 'Key liberada'); }); });
+        ra.appendChild(bl);
+      }
+      if (k.estado !== 'revocada') {
+        var br = el('button', 'btn danger sm', 'Anular'); br.type = 'button';
+        br.addEventListener('click', function () { confirmBox('Anular key', 'La key ' + k.key + ' dejará de funcionar. Esto no se puede deshacer desde el panel.', 'Anular', function () { act('revoke', k.key, 'Key anulada'); }); });
+        ra.appendChild(br);
+      }
+      ta.appendChild(ra); tr.appendChild(ta); tb.appendChild(tr);
+    });
+  }
+  async function act(action, key, msg) {
+    try { await call({ action: action, key: key }); toast(msg); await loadList(); }
+    catch (e) { toast(errText(e), true); }
+  }
+
+  async function create() {
+    $('createErr').textContent = '';
+    var n = parseInt($('count').value, 10);
+    if (!(n >= 1 && n <= 200)) { $('createErr').textContent = 'La cantidad debe estar entre 1 y 200.'; return; }
+    $('btnCreate').disabled = true;
+    try {
+      var j = await call({ action: 'create', plan: $('plan').value, count: n, note: $('note').value.trim() });
+      showResult(j.keys || [], $('plan').value);
+      toast(j.keys.length === 1 ? 'Key creada' : j.keys.length + ' keys creadas');
+      $('note').value = '';
+      await loadList();
+    } catch (e) { $('createErr').textContent = errText(e); }
+    $('btnCreate').disabled = false;
+  }
+  function showResult(list, plan) {
+    var r = $('result'); r.className = 'result'; r.textContent = '';
+    var box = el('div', 'keys');
+    list.forEach(function (k) {
+      var line = el('div', 'keyline'); line.appendChild(el('span', 'mono', k));
+      var b = el('button', 'btn ghost sm', 'Copiar'); b.type = 'button'; b.addEventListener('click', function () { copy(k, 'Key copiada'); });
+      line.appendChild(b); box.appendChild(line);
+    });
+    r.appendChild(box);
+    var ac = el('div', 'actions');
+    var ca = el('button', 'btn sm', 'Copiar todas'); ca.type = 'button'; ca.addEventListener('click', function () { copy(list.join('\n'), 'Keys copiadas'); });
+    var dl = el('button', 'btn ghost sm', 'Descargar .txt'); dl.type = 'button';
+    dl.addEventListener('click', function () {
+      var blob = new Blob([list.join('\r\n') + '\r\n'], { type: 'text/plain' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'keys_' + plan + '_' + new Date().toISOString().slice(0, 10) + '.txt';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+    });
+    ac.appendChild(ca); ac.appendChild(dl); r.appendChild(ac);
+  }
+
+  var pending = null;
+  function confirmBox(title, text, yes, fn) {
+    $('mTitle').textContent = title; $('mText').textContent = text; $('mYes').textContent = yes; pending = fn;
+    $('modal').classList.remove('hidden'); $('mNo').focus();
+  }
+  function closeBox() { $('modal').classList.add('hidden'); pending = null; }
+  $('mNo').addEventListener('click', closeBox);
+  $('mYes').addEventListener('click', function () { var f = pending; closeBox(); if (f) f(); });
+  $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeBox(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeBox(); });
+
+  $('btnIn').addEventListener('click', enter);
+  $('tok').addEventListener('keydown', function (e) { if (e.key === 'Enter') enter(); });
+  $('btnOut').addEventListener('click', logout);
+  $('btnCreate').addEventListener('click', create);
+  $('btnRefresh').addEventListener('click', function () { loadList().then(function () { toast('Lista actualizada'); }, function (e) { toast(errText(e), true); }); });
+  ['q', 'fState', 'fPlan'].forEach(function (id) { $(id).addEventListener('input', render); });
+
+  if (token) { $('tok').value = ''; enter(); } else { $('tok').focus(); }
+})();
+</script>
+</body>
+</html>

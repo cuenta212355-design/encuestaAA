@@ -1,0 +1,127 @@
+SERVIDOR ONLINE: KEYS + ACTUALIZACIONES + OFERTAS  -  GUIA PASO A PASO (v5.4)
+============================================================
+Se monta UNA sola vez. Todo es gratis (Vercel + Upstash). Necesitas Node.js instalado (https://nodejs.org, version LTS).
+
+Que hace cada cosa
+  - Carpeta "server": las funciones que viven en Vercel:
+        /api/license  -> activar y validar keys (un solo uso por PC)
+        /api/config   -> avisos de ACTUALIZACION y OFERTAS para la app (respuesta firmada)
+        /api/admin    -> lo que usa el panel para administrar todo
+        /panel        -> la pagina web donde TU creas keys, publicas versiones y ofertas
+  - Upstash Redis: la base de datos (keys, a que PC esta atada cada una, y la config publicada).
+  - La app (EmmanuelOptimizer.ps1): lleva solo una clave PUBLICA para comprobar que todo viene de TU servidor.
+
+============================================================
+PARTE A - MONTAR EL SERVIDOR (una sola vez)
+============================================================
+PASO 1 - Crear tus claves de firma (en tu PC)
+  Abre una consola en la carpeta "server" y ejecuta:
+      node scripts/setup-keys.js
+  Esto (a) escribe la clave publica dentro de EmmanuelOptimizer.ps1 y (b) crea dos archivos privados:
+      server/private_key.pem           -> guardala en un lugar seguro (copia de seguridad)
+      server/LICENSE_PRIVATE_KEY.txt   -> es la misma clave en 1 linea, para pegarla en Vercel
+  NO subas ni compartas esos archivos. Si pierdes la clave privada tendras que repetir el paso 1 y reconstruir la app.
+  Haz este paso ANTES de compilar el .exe (Construir_Todo.bat).
+
+PASO 2 - Base de datos (Upstash, gratis)
+  1. Entra en https://upstash.com y crea cuenta. Create Database > Redis > elige region cercana a tus clientes.
+  2. En la pagina de la base de datos copia  UPSTASH_REDIS_REST_URL  y  UPSTASH_REDIS_REST_TOKEN.
+  (Alternativa: en Vercel > Storage / Marketplace anade "Upstash Redis" a tu proyecto y se rellena solo.)
+
+PASO 3 - Subirlo a Vercel
+  Opcion A - Proyecto nuevo (la mas simple):
+      cd server
+      npx vercel          (la primera vez te pide login; responde "yes" a todo)
+      npx vercel --prod
+  Opcion B - Ya tienes tu web en Vercel (emmanueloptimizer.vercel.app):
+      copia server/api y server/lib a la RAIZ de ese proyecto, server/public/panel a public/panel,
+      y pasa las reglas de server/vercel.json a tu vercel.json. Vuelve a desplegar.
+  En Vercel > tu proyecto > Settings > Environment Variables crea estas 4 variables (en Production):
+      LICENSE_PRIVATE_KEY        = (todo el contenido de server/LICENSE_PRIVATE_KEY.txt)
+      ADMIN_TOKEN                = (una contrasena larga inventada por ti, minimo 16 caracteres, mejor 30+)
+      UPSTASH_REDIS_REST_URL     = (del paso 2)
+      UPSTASH_REDIS_REST_TOKEN   = (del paso 2)
+  Despues vuelve a desplegar (npx vercel --prod, o Redeploy en el panel) para que las lea.
+
+PASO 4 - Decirle a la app cual es tu servidor
+  Abre EmmanuelOptimizer.ps1 y busca:   $global:LicApi = 'https://emmanueloptimizer.vercel.app/api'
+  Si tu servidor tiene otro dominio, cambia esa URL (termina en /api). Haz lo mismo con -Api de Generar_Keys.ps1.
+
+PASO 5 - Comprobar que el servidor responde
+  Abre en el navegador:   https://TU-PROYECTO.vercel.app/api/config
+  Debe salir algo como  {"ok":true,"payload":"...","sig":"..."}.  Si sale eso, el servidor y las variables estan bien.
+  Despues entra a  https://TU-PROYECTO.vercel.app/panel  con tu ADMIN_TOKEN.
+
+============================================================
+PARTE B - USO DIARIO DESDE EL PANEL  (https://TU-PROYECTO.vercel.app/panel)
+============================================================
+CREAR KEYS
+  Plan + nota + cantidad > "Generar keys". Copialas o descargalas en .txt.
+  L = de por vida | Y = anual | M = mensual | T = prueba 3 dias. Los dias cuentan desde que el cliente activa la key.
+  En la tabla de abajo ves cada key (libre / usada / revocada), puedes ANULAR o LIBERAR (si el cliente cambia de PC).
+
+PUBLICAR UNA ACTUALIZACION
+  1. Compila la version nueva (Construir_Todo.bat) con la version nueva puesta (ver "SUBIR UNA VERSION NUEVA" abajo).
+  2. Sube EmmanuelOptimizer_Setup.exe a donde quieras alojarlo (tu web, GitHub Releases, Mega, Drive con enlace directo...).
+  3. En el panel > "Actualizacion de la app":
+        Ultima version publicada  -> por ejemplo 5.5.0
+        Enlace de descarga        -> debe empezar por https://
+        Que hay de nuevo          -> una frase corta (se ve en la app)
+        Version minima (opcional) -> las apps mas viejas que esta reciben un aviso importante con pregunta "Descargar ahora?"
+  4. Pulsa "Publicar cambios".
+  Resultado: cuando un cliente abre su app (con internet) y su version es menor que la publicada, ve:
+        - una tarjeta azul "Nueva version X" en el menu lateral (al pulsarla abre la descarga)
+        - un aviso flotante abajo a la derecha
+  Importante: la app AVISA y manda a descargar; no se reemplaza sola.
+
+PUBLICAR UNA OFERTA
+  En el panel > "Oferta":
+        Oferta activa             -> marca la casilla
+        Texto de la oferta        -> por ejemplo "-30% en Premium hasta el domingo"
+        Enlace al pulsar          -> pagina de compra (https://)
+        Termina el (opcional)     -> fecha y hora; al pasar, la oferta desaparece sola de las apps
+        Solo Free                 -> si esta marcado, los que ya son Premium no la ven (recomendado)
+  Pulsa "Publicar cambios". Para quitarla antes de tiempo: boton "Apagar oferta ya".
+  Resultado: los clientes ven una tarjeta violeta en el menu lateral y un aviso al abrir la app.
+
+  Los cambios NO necesitan recompilar ni reenviar el .exe: llegan a cada app la proxima vez que se abra con internet.
+
+SUBIR UNA VERSION NUEVA (cuando cambies la app)
+  1. En EmmanuelOptimizer.ps1 cambia   Version = '5.4.0'   (dentro de $global:APP, cerca de la linea 29).
+  2. En Build.ps1 cambia   $ver = '5.4.0'   al mismo numero.
+  3. Ejecuta Construir_Todo.bat y sube el instalador (paso 2 de arriba), luego publica en el panel.
+  El numero de version tiene que subir siempre (5.4.0 -> 5.5.0 -> 5.5.1...).
+
+POR CONSOLA (alternativa al panel, solo keys)
+      $env:EO_ADMIN_TOKEN = 'tu-ADMIN_TOKEN'
+      powershell -ExecutionPolicy Bypass -File Generar_Keys.ps1 -Action create -Plan L -Count 3
+
+============================================================
+PARTE C - PROBAR Y SACAR EL INSTALADOR
+============================================================
+  1. Abre la app con Ejecutar_sin_compilar.bat > Premium > pega una key > Activar. Debe activarse.
+     En OTRO PC (o tras "Liberar") debe decir "ya usada" la primera vez que se intenta.
+  2. Prueba de aviso: en el panel publica una version mayor que la de tu app (por ejemplo 9.9.9 con un enlace https
+     cualquiera) y una oferta de prueba. Abre la app: deben aparecer las tarjetas. Luego pon la version real y apaga la oferta.
+  3. Cuando todo vaya bien: Construir_Todo.bat > carpeta dist > EmmanuelOptimizer_Setup.exe (el que compartes/vendes).
+
+SEGURIDAD
+  - Las respuestas de /api/config van FIRMADAS con tu clave privada. La app ignora cualquier aviso sin firma valida,
+    asi nadie puede meter enlaces falsos aunque suplante tu dominio.
+  - Solo se aceptan enlaces https:// y versiones con formato 5.4.0.
+  - Despues de 10 intentos con token incorrecto la IP se bloquea 15 minutos. Usa un ADMIN_TOKEN largo y NO lo compartas.
+  - La pagina /panel lleva noindex, pero la direccion es publica: lo que protege es el token.
+
+PROBLEMAS FRECUENTES
+  "No se pudo conectar con el servidor"  -> revisa la URL de LicApi y que el despliegue en Vercel haya terminado.
+  Clave invalida con una key buena       -> falta redeploy tras poner las variables, o la clave publica de la app no
+        corresponde a la privada de Vercel (repite paso 1 y 3 con el MISMO par).
+  Error 500 en el panel                  -> falta alguna de las 4 variables de entorno.
+  El aviso/oferta no sale en la app      -> comprueba: (1) pulsaste "Publicar cambios" y salio "publicado", (2) la app
+        tiene internet, (3) la app es la v5.4 o mayor, (4) la oferta esta activa y no ha pasado su fecha de fin,
+        (5) si es "Solo Free", no cuenta para quien ya es Premium.
+  /api/config no abre en el navegador    -> falta redesplegar con la carpeta api/config.js incluida.
+  Se perdio private_key.pem              -> hay que repetir el paso 1 y 3 y reconstruir la app; las apps ya vendidas
+        dejaran de validar.
+
+Probar el servidor en local (opcional, sin internet ni Vercel):   cd server  &&  node test/flow.test.js

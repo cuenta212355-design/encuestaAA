@@ -1,0 +1,83 @@
+=== DISCORD (Rich Presence) ===
+- Mientras la app esta abierta, tu Discord muestra: "Jugando a Emmanuel Optimizer - Optimizing my PC" + tiempo.
+- CONFIGURAR (una sola vez):
+    1) https://discord.com/developers/applications > New Application. El NOMBRE de la app es lo que sale tras "Jugando a".
+    2) Copia el "Application ID" y pegalo en  ClientId  (bloque DISCORD RICH PRESENCE al inicio de EmmanuelOptimizer.ps1).
+    3) Opcional: Rich Presence > Art Assets > sube tu logo con el nombre  logo  (sale como imagen).
+- El usuario puede apagarlo en Ajustes > Mostrar en Discord. Discord debe estar abierto (app de escritorio).
+
+EMMANUEL OPTIMIZER v5.4  -  by Emmanuel MTA
+Web:     https://emmanueloptimizer.vercel.app/
+Discord: https://discord.gg/asWjgY7uPB
+
+=== v5.5 - MENUS NUEVOS (como las capturas) ===
+- Hardware: Tu PC + CPU, GPU, RAM, BIOS (estado detectado + guia), Discos y Ventiladores (Premium).
+- Windows: progreso "Prepara Windows para jugar" con 5 pasos + Windows/Inicio, Energia, Limpieza, Debloat y Personalizacion.
+- Juegos: portada del juego, biblioteca con caratulas (Steam se descargan solas) y tarjeta "Anadir juego".
+- Red e Input Lag: tarjeta grande "Activar", pestanas Ajustes/Presets, boton + para tu preset, DNS editable.
+- Extras: Apps (winget), Controladores, Analisis del PC, Miras (overlay) y Overclock (power limit NVIDIA + guia).
+- Nota: Windows no deja fijar curvas de ventilador ni Hz de un raton; la app lo explica y enlaza FanControl.
+
+=== v5.4 - ACTUALIZACIONES Y OFERTAS ONLINE ===
+- Nuevo: la app lee tus avisos al abrir (servidor /api/config, firmado). Muestra "Nueva version X" con enlace de
+  descarga y ofertas con fecha de fin. Todo se publica desde el panel web, sin recompilar. Ver LEEME_SERVIDOR.txt.
+
+=== v5.3 - PANEL WEB DE KEYS ===
+- Nuevo: server/public/panel -> panel online para crear, ver, anular y liberar keys (ver LEEME_SERVIDOR.txt).
+
+=== v5.2 - NUEVO ESTILO VISUAL (azul original sobre negro carbon) ===
+- Menu lateral nuevo: iconos de linea, etiquetas "General / Optimizar", barra azul en el borde del item activo,
+  boton violeta "Hazte Premium" abajo, Ajustes y chip de usuario.
+- Fondos en negro carbon neutro, brillos azules en interruptores, botones, barras de progreso y logo.
+- Logo e icono originales (azul). Solo cambia el aspecto: licencias, tweaks y servidor no se tocaron.
+
+=== NOVEDADES DE LA v5 ===
+- Diseno nuevo, mas moderno: barra lateral con indicador, tarjetas con degradado y brillo, botones y barras redondeadas.
+- Se quito el panel "Actividad en vivo". Ahora los avisos salen como notificaciones flotantes abajo a la derecha
+  y todo queda guardado en el registro (Ajustes > Ver registro).
+- Keys de licencia ONLINE y de UN SOLO USO: se validan en tu servidor y quedan atadas al primer PC que las activa.
+  (ver LEEME_SERVIDOR.txt: hay que montar el servidor UNA vez, son ~10 minutos y es gratis)
+
+=== COMO PROBARLO (rapido, sin compilar) ===
+1) Doble clic en  Ejecutar_sin_compilar.bat   (pide permisos de administrador).
+
+=== COMO CREAR EL .EXE Y EL INSTALADOR ===
+1) Doble clic en  Construir_Todo.bat   (necesita internet la primera vez para bajar ps2exe).
+2) En la carpeta "dist" quedan:
+     EmmanuelOptimizer_Setup.exe  -> el INSTALADOR (el que compartes / vendes)
+     EmmanuelOptimizer.exe        -> la app suelta
+
+=== LICENCIAS (FREE vs PREMIUM) ===
+FREE:    hasta 5 tweaks activos a la vez, tweaks marcados Premium bloqueados,
+         perfil Seguro limitado, sin Modo Boost, sin debloat, 2 juegos en la biblioteca.
+PREMIUM: todo desbloqueado. Al pegar la key en  Premium > Activar  la app comprueba la key en internet.
+Tipos de key (primera letra): L = de por vida, Y = anual, M = mensual, T = prueba 3 dias.
+Los dias de las keys con duracion empiezan a contar cuando el cliente la ACTIVA, no cuando la creas.
+
+COMO FUNCIONA EL "UN SOLO USO":
+- La primera vez que una key se activa, el servidor la ata a ese PC. En otro PC dira "clave ya usada".
+- El mismo cliente puede reinstalar Windows/la app en SU PC y reactivar la misma key sin problema.
+- Si un cliente cambia de PC: Generar_Keys.ps1 -Action reset -Key XXXXX-...  (libera la key).
+- Cada vez que se abre la app se renueva con el servidor. Sin internet funciona hasta 7 dias
+  ($global:LicGraceDays en EmmanuelOptimizer.ps1). Si anulas una key, se desactiva en su proxima apertura con internet.
+- Las keys VIEJAS de la v4 (offline) dejan de funcionar: crea keys nuevas con Generar_Keys.ps1.
+
+ADMINISTRAR KEYS (ARCHIVO PRIVADO, no lo compartas):
+  $env:EO_ADMIN_TOKEN = 'tu-ADMIN_TOKEN'
+  powershell -ExecutionPolicy Bypass -File Generar_Keys.ps1 -Action create -Plan L -Count 5 -Note "cliente x"
+  ... -Action list                 (todas las keys y su estado: libre / usada / revocada)
+  ... -Action revoke -Key XXXXX-.. (anular)
+  ... -Action reset  -Key XXXXX-.. (liberar para otro PC)
+
+Para cambiar los limites gratis: variable $global:FREE al inicio de EmmanuelOptimizer.ps1.
+
+HONESTIDAD SOBRE LA PROTECCION:
+Esto evita que una key se comparta, se repita o se genere "a mano" (ya no hay secreto dentro de la app).
+Ningun programa de escritorio es 100% imposible de crackear: alguien muy decidido podria modificar su copia
+de la app para saltarse el chequeo. Para proteccion total habria que mover funciones Premium al servidor.
+
+=== SOBRE LOS FPS ===
+Los tweaks de Windows dan mejoras reales pero moderadas (lo normal: +3% a +15%, mas en
+PCs con CPU limitada o VBS activado). Prometer +40% garantizado seria falso. La app muestra
+resultados MEDIDOS (RAM ganada, procesos cerrados) en avisos al terminar cada accion.
+Todo se revierte con los interruptores o con "Revertir TODO".
